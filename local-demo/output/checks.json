@@ -1,0 +1,131 @@
+{
+  "passed": 25,
+  "total": 25,
+  "checks": [
+    {
+      "test": "Setup",
+      "desc": "10 tabs created",
+      "ok": true
+    },
+    {
+      "test": "Setup",
+      "desc": "Hourly + onEdit triggers installed",
+      "ok": true
+    },
+    {
+      "test": "Setup",
+      "desc": "Every task has an open/scheduled cycle",
+      "ok": true
+    },
+    {
+      "test": "Test 1 + 2",
+      "desc": "T002-C001 closed as Completed with Ticket ID TKT-1001",
+      "ok": true
+    },
+    {
+      "test": "Test 1 + 2",
+      "desc": "Completed By / Completed At recorded",
+      "ok": true
+    },
+    {
+      "test": "Test 1 + 2",
+      "desc": "Next cycle T002-C002 created automatically, due 7 days later",
+      "ok": true
+    },
+    {
+      "test": "Test 1 + 2",
+      "desc": "Exactly one Completion_Log row added",
+      "ok": true
+    },
+    {
+      "test": "Test 1 + 2",
+      "desc": "Task_Master \"Current Cycle\" moved to C002",
+      "ok": true
+    },
+    {
+      "test": "Test 1 + 2",
+      "desc": "Re-ticking the same task gives no second completion",
+      "ok": true
+    },
+    {
+      "test": "Test 1 + 2",
+      "desc": "Re-used Ticket ID rejected",
+      "ok": true
+    },
+    {
+      "test": "Test 3a",
+      "desc": "Daily cycle closed on time with the WhatsApp text as proof",
+      "ok": true
+    },
+    {
+      "test": "Test 3a",
+      "desc": "Tomorrow's daily cycle (T001-C002) is already tracked",
+      "ok": true
+    },
+    {
+      "test": "Test 4",
+      "desc": "Exactly one manager email sent",
+      "ok": true
+    },
+    {
+      "test": "Test 4",
+      "desc": "Alert covers T003-C001 and T004-C001",
+      "ok": true
+    },
+    {
+      "test": "Test 4",
+      "desc": "\"Manager Alert Sent\" stamped in Cycles",
+      "ok": true
+    },
+    {
+      "test": "Test 8a",
+      "desc": "No additional emails after 3 re-runs",
+      "ok": true
+    },
+    {
+      "test": "Test 8a",
+      "desc": "No duplicate cycles after 3 re-runs",
+      "ok": true
+    },
+    {
+      "test": "Test 5",
+      "desc": "Ack = Yes with Ack By / Ack At / Action recorded",
+      "ok": true
+    },
+    {
+      "test": "Test 5",
+      "desc": "System knows the task was subsequently completed (Completed Late)",
+      "ok": true
+    },
+    {
+      "test": "Test 6 + 7",
+      "desc": "Escalation email sent to leadership",
+      "ok": true
+    },
+    {
+      "test": "Test 6 + 7",
+      "desc": "Reason: manager did not acknowledge",
+      "ok": true
+    },
+    {
+      "test": "Test 6 + 7",
+      "desc": "T003 (acknowledged + completed) NOT escalated",
+      "ok": true
+    },
+    {
+      "test": "Test 6 + 7",
+      "desc": "Re-runs after escalation send nothing new (Test 8)",
+      "ok": true
+    },
+    {
+      "test": "Test 3b",
+      "desc": "Form submission closed today's daily cycle",
+      "ok": true
+    },
+    {
+      "test": "Test 3b",
+      "desc": "Duplicate form submission ignored (one log row only)",
+      "ok": true
+    }
+  ]
+}
