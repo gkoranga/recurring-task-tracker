@@ -20,6 +20,8 @@ Task_Master ──► Cycles (one row per task cycle, unique Cycle ID)
                   └► no ack / still open past SLA → leadership escalation (once)
 ```
 
+**▶ Live Google Sheet:** https://docs.google.com/spreadsheets/d/1YPDYlId2guhCdfJlfESAJg2l-3Ur8f7K1XXeg9TyOhQ/edit
+
 ## Repository layout
 | Path | What it is |
 |---|---|
