@@ -106,6 +106,30 @@ function snapMail(name, mail, caption) {
 const p2 = n => String(n).padStart(2, '0');
 const mails = () => svc.mailbox.length;
 
+// ════════════════════════ ROBUSTNESS (regression) ════════════════════════
+function freshContext(opts) {
+  const s = createServices(clock, () => { }, opts);
+  const c = Object.assign({ console, Date: FakeDate, Math, JSON, Object, Array, String, Number, Boolean, RegExp, Error, isNaN, encodeURIComponent }, s.globals);
+  vm.createContext(c);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, '..', 'apps-script', 'Code.gs'), 'utf8'), c, { filename: 'Code.gs' });
+  return { s, c };
+}
+step('Robustness', 'Functions run before setup(), and standalone Apps Script projects',
+  'Regression for "TypeError: Cannot read properties of null (reading \'getRange\')": running checkAndEscalate / refreshViews / simAdvance before setup() must build the sheet automatically. A standalone project (created at script.google.com rather than from the sheet) must create and remember its own spreadsheet.');
+for (const fn of ['checkAndEscalate', 'refreshViews', 'simAdvance6h']) {
+  const { s, c } = freshContext();
+  let err = null; try { c[fn](); } catch (e) { err = e.message; }
+  check(fn + '() before setup() runs without error and builds all 10 tabs', !err && s.ss.getSheets().filter(x => x.name !== 'Sheet1').length === 10);
+}
+{
+  const { s, c } = freshContext({ standalone: true });
+  let err = null; try { c.setup(); } catch (e) { err = e.message; }
+  check('Standalone project: setup() creates its own spreadsheet', !err && s.ss.created && s.props.SS_ID);
+  check('Standalone project: onOpen trigger installed for the menu', s.triggers.some(t => t.getHandlerFunction() === 'onOpen'));
+  err = null; try { c.checkAndEscalate(); } catch (e) { err = e.message; }
+  check('Standalone project: hourly check works after setup', !err);
+}
+
 // ════════════════════════ SCENARIO ════════════════════════
 step('Setup', 'Run setup() on a blank sheet',
   'setup() builds every tab, loads the demo tasks (dates relative to "today"), installs the hourly check + edit triggers and generates the first cycles. The 15-day (T003) and 30-day (T004) tasks are deliberately already past due.');

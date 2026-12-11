@@ -1,7 +1,37 @@
 {
-  "passed": 25,
-  "total": 25,
+  "passed": 31,
+  "total": 31,
   "checks": [
+    {
+      "test": "Robustness",
+      "desc": "checkAndEscalate() before setup() runs without error and builds all 10 tabs",
+      "ok": true
+    },
+    {
+      "test": "Robustness",
+      "desc": "refreshViews() before setup() runs without error and builds all 10 tabs",
+      "ok": true
+    },
+    {
+      "test": "Robustness",
+      "desc": "simAdvance6h() before setup() runs without error and builds all 10 tabs",
+      "ok": true
+    },
+    {
+      "test": "Robustness",
+      "desc": "Standalone project: setup() creates its own spreadsheet",
+      "ok": true
+    },
+    {
+      "test": "Robustness",
+      "desc": "Standalone project: onOpen trigger installed for the menu",
+      "ok": true
+    },
+    {
+      "test": "Robustness",
+      "desc": "Standalone project: hourly check works after setup",
+      "ok": true
+    },
     {
       "test": "Setup",
       "desc": "10 tabs created",

@@ -78,15 +78,31 @@ function onOpen() {
 
 // ───────────────────────────── public entry points ─────────────────────────────
 function setup() {
-  const ss = ss_();
-  ss.setSpreadsheetTimeZone('Asia/Kolkata');
-  PropertiesService.getScriptProperties().setProperty('SS_ID', ss.getId());
-  buildSheets_();
-  if (loadTasks_().length === 0) writeDemoTasks_();
-  installTriggers_();
+  ensureReady_(true);
   runEngine_(false, 'Setup');
+  const url = ss_().getUrl();
+  Logger.log('Setup complete. Spreadsheet: ' + url);
   alert_('Setup complete.\n\n1) Check Config: Manager & Leadership emails (defaulted to your address).\n' +
-    '2) Open My_Tasks, pick an employee.\n3) Follow the Test_Cases sheet.\n\nHourly check and edit triggers are installed.');
+    '2) Open My_Tasks, pick an employee.\n3) Follow the Test_Cases sheet.\n\nHourly check and edit triggers are installed.' +
+    '\n\nSpreadsheet: ' + url);
+}
+
+/**
+ * Makes every entry point safe to run first: builds missing tabs, loads demo tasks
+ * if Task_Master is empty and installs triggers if they are missing.
+ * (Fixes "Cannot read properties of null (reading 'getRange')" when a function
+ * other than setup() was run before setup.)
+ */
+function ensureReady_(force) {
+  const ss = ss_();
+  const missing = Object.keys(SH).some(k => !ss.getSheetByName(SH[k]));
+  if (force || missing) {
+    ss.setSpreadsheetTimeZone('Asia/Kolkata');
+    buildSheets_();
+  }
+  if (loadTasks_().length === 0) writeDemoTasks_();
+  const have = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
+  if (force || have.indexOf('checkAndEscalate') < 0 || have.indexOf('handleEdit') < 0) installTriggers_();
 }
 
 /** Hourly trigger + menu. Idempotent: safe to run any number of times. */
@@ -119,6 +135,7 @@ function resetDemo() {
 
 // ───────────────────────────── engine ─────────────────────────────
 function runEngine_(notify, source) {
+  ensureReady_(false);
   return withLock_(() => {
     const now = getNow_(), conf = cfg_(), tasks = loadTasks_(), d = loadCycles_();
     const created = generateCycles_(d, tasks, now, conf);
@@ -799,10 +816,13 @@ function writeDemoTasks_() {
 function installTriggers_() {
   const ss = ss_();
   ScriptApp.getProjectTriggers().forEach(t => {
-    if (['handleEdit', 'checkAndEscalate'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
+    if (['handleEdit', 'checkAndEscalate', 'onOpen'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('handleEdit').forSpreadsheet(ss).onEdit().create();
   ScriptApp.newTrigger('checkAndEscalate').timeBased().everyHours(1).create();
+  // A standalone project gets no simple onOpen, so install one to show the "Allo Tasks" menu.
+  if (PropertiesService.getScriptProperties().getProperty('STANDALONE') === '1')
+    ScriptApp.newTrigger('onOpen').forSpreadsheet(ss).onOpen().create();
 }
 
 function clearData_(name) {
@@ -887,12 +907,33 @@ function writeTests_() {
 }
 
 // ───────────────────────────── utilities ─────────────────────────────
+/**
+ * Works both as a container-bound script (Extensions ▸ Apps Script) and as a
+ * standalone project (script.google.com): a standalone project creates its own
+ * spreadsheet on first run and remembers it.
+ */
 function ss_() {
-  const a = SpreadsheetApp.getActiveSpreadsheet();
-  if (a) return a;
-  return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SS_ID'));
+  const p = PropertiesService.getScriptProperties();
+  let a = null;
+  try { a = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) { a = null; }
+  if (a) {
+    if (p.getProperty('SS_ID') !== a.getId()) p.setProperty('SS_ID', a.getId());
+    return a;
+  }
+  const id = p.getProperty('SS_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const created = SpreadsheetApp.create('Allo – Recurring Task Tracker');
+  p.setProperty('SS_ID', created.getId());
+  p.setProperty('STANDALONE', '1');
+  Logger.log('Standalone project: created spreadsheet ' + created.getUrl());
+  return created;
 }
-function getSh_(n) { return ss_().getSheetByName(n); }
+function getSh_(n) {
+  const ss = ss_();
+  let sh = ss.getSheetByName(n);
+  if (!sh && Object.keys(SH).some(k => SH[k] === n)) { buildSheets_(); sh = ss.getSheetByName(n); }
+  return sh;
+}
 function withLock_(fn) {
   const l = LockService.getScriptLock();
   l.waitLock(30000);

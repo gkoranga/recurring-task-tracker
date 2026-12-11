@@ -86,6 +86,7 @@ class Range {
 class Spreadsheet {
   constructor() { this.sheets = [new Sheet(this, 'Sheet1')]; this.toasts = []; this.tz = 'Asia/Kolkata'; }
   getId() { return 'local-demo-spreadsheet'; }
+  getUrl() { return 'https://docs.google.com/spreadsheets/d/local-demo-spreadsheet/edit'; }
   getSheetByName(n) { return this.sheets.find(s => s.name === n) || null; }
   getSheets() { return this.sheets.slice(); }
   insertSheet(n, i) { const s = new Sheet(this, n); this.sheets.splice(i === undefined ? this.sheets.length : i, 0, s); return s; }
@@ -96,7 +97,7 @@ class Spreadsheet {
 
 function chain(obj) { return new Proxy(obj, { get: (t, k) => (k in t ? t[k] : () => chain(t)) }); }
 
-function createServices(clock, log) {
+function createServices(clock, log, opts = {}) {
   const ss = new Spreadsheet();
   const props = {};
   const triggers = [];
@@ -121,13 +122,14 @@ function createServices(clock, log) {
   };
 
   const SpreadsheetApp = {
-    getActiveSpreadsheet: () => ss, openById: () => ss, getUi: () => ui, newDataValidation: validation
+    getActiveSpreadsheet: () => (opts.standalone && !ss.created ? null : (opts.standalone ? null : ss)),
+    openById: () => ss, create: () => { ss.created = true; return ss; }, getUi: () => ui, newDataValidation: validation
   };
 
   const triggerBuilder = (fn) => {
     const t = { fn, kind: '' };
     const b = {
-      forSpreadsheet() { t.kind = 'spreadsheet'; return b; }, onEdit() { t.kind += ':onEdit'; return b; },
+      forSpreadsheet() { t.kind = 'spreadsheet'; return b; }, onEdit() { t.kind += ':onEdit'; return b; }, onOpen() { t.kind += ':onOpen'; return b; },
       timeBased() { t.kind = 'time'; return b; }, everyHours(h) { t.kind += ':every ' + h + 'h'; return b; },
       forForm() { t.kind = 'form'; return b; }, onFormSubmit() { t.kind += ':onFormSubmit'; return b; },
       create() { const tr = { getHandlerFunction: () => fn, kind: t.kind }; triggers.push(tr); return tr; }

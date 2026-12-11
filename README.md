@@ -37,6 +37,8 @@ Task_Master ──► Cycles (one row per task cycle, unique Cycle ID)
 4. Reload the sheet and use the **Allo Tasks** menu. Set the manager and leadership emails in the **Config** tab.
 5. Follow the steps in the **Test_Cases** tab. The **⏩ advance clock** menu items let you run the alert and escalation tests in minutes instead of waiting a day.
 
+> **Standalone project?** If you created the script at script.google.com instead of from the sheet, just run `setup()`. It creates its own spreadsheet; the link is in **Execution log** (View ▸ Logs). Running any other function first is also safe now, because the script builds whatever is missing.
+
 ## 2. Run the local working sample (no Google account needed)
 ```bash
 cd local-demo
@@ -47,7 +49,7 @@ You need Node.js 18 or later; the demo itself has no dependencies.
 
 The demo loads the **unmodified** `Code.gs` into an in-memory version of the Google services it uses: SpreadsheetApp, MailApp, FormApp, ScriptApp, Properties, Lock, Session and Utilities. It then plays a scripted Thu 10 → Fri 11 Dec 2026 timeline, acting as the employees, the manager and the hourly trigger.
 
-Last run: **25 / 25 checks passed.**
+Last run: **31 / 31 checks passed.** This includes regression checks for running a function before `setup()` and for standalone Apps Script projects.
 
 ## 3. Screenshots
 | | |
